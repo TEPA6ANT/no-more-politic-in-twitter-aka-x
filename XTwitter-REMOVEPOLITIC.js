@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         Удалить вкладку "Что происходит" и кнопку "Обзор"
 // @namespace    http://tampermonkey.net/
-// @version      0.2
+// @version      0.21
 // @description  Удаляет вкладку "Что происходит" и кнопку "Обзор" из X/Twitter
 // @author       TEPA6ANT and Perplexity AI
 // @match        https://twitter.com/*
 // @match        https://x.com/*
 // @grant        none
 // ==/UserScript==
+
 
 (function() {
     'use strict';
@@ -25,8 +26,8 @@
         });
     }*/
 
-    //Они обновили дизайн (06.12.2026)
-    /*function removeWhatHappensTab() {
+    //Они обновили дизайн (06.12.2026) , Вернули старый дизайн (07.12.2026)
+    function removeWhatHappensTab_old() {
         // Находим ссылку на /explore/tabs/for-you
         const forYouLink = document.querySelector('a[href="/explore/tabs/for-you"]');
         if (forYouLink) {
@@ -36,7 +37,7 @@
                 section.style.display = 'none';
             }
         }
-    }*/
+    }
 
     function removeWhatHappensTab() {
         // Находим ссылку на /explore/tabs/for-you
@@ -61,6 +62,7 @@
         }
     }
 
+
     function removeExploreButton() {
         // Находим все ссылки, ведущие на /explore
         const exploreLinks = document.querySelectorAll('a[href="/explore"]');
@@ -70,6 +72,7 @@
     }
 
     function removeElements() {
+        removeWhatHappensTab_old(); //удалим как вернут новый
         removeWhatHappensTab();
         removeExploreButton();
     }
@@ -86,3 +89,4 @@
     // Запускаем функцию при первой загрузке страницы
     removeElements()
 })();
+
