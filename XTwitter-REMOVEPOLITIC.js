@@ -1,14 +1,13 @@
 // ==UserScript==
 // @name         Удалить вкладку "Что происходит" и кнопку "Обзор"
 // @namespace    http://tampermonkey.net/
-// @version      0.21
+// @version      0.28
 // @description  Удаляет вкладку "Что происходит" и кнопку "Обзор" из X/Twitter
 // @author       TEPA6ANT and Perplexity AI
 // @match        https://twitter.com/*
 // @match        https://x.com/*
 // @grant        none
 // ==/UserScript==
-
 
 (function() {
     'use strict';
@@ -27,7 +26,7 @@
     }*/
 
     //Они обновили дизайн (06.12.2026) , Вернули старый дизайн (07.12.2026)
-    function removeWhatHappensTab_old() {
+    /*function removeWhatHappensTab_old() {
         // Находим ссылку на /explore/tabs/for-you
         const forYouLink = document.querySelector('a[href="/explore/tabs/for-you"]');
         if (forYouLink) {
@@ -37,8 +36,32 @@
                 section.style.display = 'none';
             }
         }
+    }*/
+
+    //Старый дизайн (дизайн для ниших), работает только в некоторых регионах (Россия)
+    //[Где-то в 20-28 декабря 2026 года] Илон изменил структуру HTML, но внешне ничего не изменилось
+    function removeWhatHappensTab_old() { //Илон опять что-то сделал
+        const sidebar = document.querySelector('[data-testid="sidebarColumn"]') || document;
+        const sections = sidebar.querySelectorAll('section[role="region"][aria-labelledby]');
+
+        for (const section of sections) {
+            if (section.dataset.tmHidden === '1') continue;
+
+            // лента с aria-label -> div -> несколько div-элементов
+            const feed = section.querySelector(':scope > div[aria-label] > div');
+            if (!feed || feed.children.length < 5) continue;
+
+            // подписки на людей — не трогаем
+            if (section.querySelector('[data-testid="UserCell"]')) continue;
+
+            // скрываем обёртку, чтобы пропал и заголовок «Что происходит»
+            const target = section.parentElement || section;
+            target.style.display = 'none';
+            section.dataset.tmHidden = '1';
+        }
     }
 
+    //Новый дизайн (дизайн для богатых) (реально, красивый дизайн, как по мне), работает только в некоторых регионах (Гренландия)
     function removeWhatHappensTab() {
         // Находим ссылку на /explore/tabs/for-you
         const sections = document.querySelectorAll('section');
@@ -89,4 +112,3 @@
     // Запускаем функцию при первой загрузке страницы
     removeElements()
 })();
-
